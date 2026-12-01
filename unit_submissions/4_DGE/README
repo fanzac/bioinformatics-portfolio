@@ -1,0 +1,7 @@
+there are 5 folders I will go through what each contains
+error_outputs: these are all the .err and .out files that come when running a batch script
+input_data_files: this contains the sr files and the acssension list since these were the original files.
+output_files: this contains everything else the fastq, fastqc, bam, and star chances are if you're looking for a file its in here
+scripts: this just contains all the scripts I used along with a copied version of my Rstudio script
+Rstudio_4_DGE: this contains the PCA plots, heatmaps and the .csv files used
+the human genome files are not present since they would be far too large

@@ -1,3 +1,6 @@
+The input files are on the cluster github would not let me copy them over the path is
+/courses/BIOL2406.202710/students/fan.zac/bioinformatics-portfolio/unit_submissions/4_DGE/output_files
+
 there are 5 folders I will go through what each contains
 error_outputs: these are all the .err and .out files that come when running a batch script
 input_data_files: this contains the sr files and the acssension list since these were the original files.

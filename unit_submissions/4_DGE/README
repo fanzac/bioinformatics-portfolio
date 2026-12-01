@@ -1,5 +1,23 @@
-The input files are on the cluster github would not let me copy them over the path is
-/courses/BIOL2406.202710/students/fan.zac/bioinformatics-portfolio/unit_submissions/4_DGE/output_files
+Github would not allow a lot of files to be uploaded so many of the output data files and all of the input data files are only accesible through the cluster
+sorry for the inconvenience
+the path is 
+/courses/BIOL2406.202710/students/fan.zac/bioinformatics-portfolio/unit_submissions/4_DGE/
+
+list of files only on cluster
+
+error_outputs
+all .err and .out files
+
+input_data_files
+all of it
+
+output_files
+bams
+fastq_files
+star_index
+tmp_fq
+
+everything else uploaded and is intact
 
 there are 5 folders I will go through what each contains
 error_outputs: these are all the .err and .out files that come when running a batch script
@@ -8,3 +26,5 @@ output_files: this contains everything else the fastq, fastqc, bam, and star cha
 scripts: this just contains all the scripts I used along with a copied version of my Rstudio script
 Rstudio_4_DGE: this contains the PCA plots, heatmaps and the .csv files used
 the human genome files are not present since they would be far too large
+
+in addition the answers to the questions from GEO_fastq_sets.md are in questions.txt

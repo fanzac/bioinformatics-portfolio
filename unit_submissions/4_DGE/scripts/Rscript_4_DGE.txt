@@ -1,0 +1,182 @@
+
+---
+title: "4_DGE"
+author: "Zach Fan"
+date: "2026-11-30"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_knit$set(root.dir = "/home/fan.zac")
+```
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("DESeq2")
+```
+```{r load-package, message=FALSE}
+library(DESeq2)
+```
+
+```{r}
+setwd("~")
+```
+
+
+```{r read-counts}
+counts_raw <- read.csv("counts_4.csv", row.names = 1, header = TRUE)
+```
+
+```{r inspect}
+dim(counts_raw)
+colnames(counts_raw)
+counts_raw
+```
+
+```{r}
+# Retrieve column names
+colnames(counts_raw)
+
+# Save the original names for reference
+writeLines(colnames(counts_raw), "original_column_names.txt")
+```
+
+```{r coldata}
+#ensure this is in the same order as samples
+coldata <- data.frame(
+  condition   = factor(c("control", "1", "2",),
+                 levels = c("control", "1","2")),
+  
+  row.names = colnames(counts_raw)
+)
+
+coldata
+```
+```{r to-matrix}
+counts_matrix <- as.matrix(counts_raw)
+```
+
+```{r}
+mode(counts_matrix)
+```
+
+```{r}
+class(counts_matrix)
+```
+
+```{r critical-check}
+all(colnames(counts_matrix) == rownames(coldata))
+```
+
+```{r factors}
+coldata$condition  <- factor(coldata$condition)
+
+coldata$condition <- relevel(coldata$condition, ref = "un")
+levels(coldata$condition)
+```
+
+```{r}
+counts_raw[is.na(counts_raw)] <- 0
+```
+
+
+```{r dds}
+dds <- DESeqDataSetFromMatrix(
+  countData = counts_raw,
+  colData   = coldata,
+  design    = ~ condition
+)
+
+dds
+```
+
+```{r filter}
+nrow(dds)
+
+keep_genes <- rowSums(counts(dds)) >= 10
+dds <- dds[keep_genes, ]
+
+nrow(dds)
+dds
+```
+
+```{r vst}
+vsd <- vst(dds, blind = TRUE)
+```
+
+```{r pca, fig.width=6, fig.height=4}
+plotPCA(vsd, intgroup = "condition")
+```
+```{r}
+dds <- DESeq(dds)
+dds
+```
+```{r}
+res <- results(dds, contrast = c("condition","control","1"))
+```
+```{r}
+res
+```
+```{r}
+sum(res$padj < 0.1, na.rm = TRUE) 
+```
+
+```{r}
+sigs1 <- na.omit(res)
+sigs1 <- sigs1 [sigs1$padj <0.05, ]
+sigs1
+
+```
+```{r}
+sigs.s <- sigs1[order(sigs1$padj), ]
+sigs.s
+```
+```{r}
+sigs.df <- as.data.frame(sigs.s)
+sigs.df
+```
+
+
+```{r}
+top50 <- rownames(sigs.df)[1:50]
+```
+
+```{r}
+BiocManager::install("AnnotationDbi")
+BiocManager::install("org.Hs.eg.db")
+library(AnnotationDbi)
+library(org.Hs.eg.db)
+```
+
+```{r}
+sigs.df$symbol <- mapIds(org.Hs.eg.db, keys =rownames(sigs.df), keytype = "ENSEMBL", column = "SYMBOL")
+sigs.df
+```
+
+```{r}
+mat <- counts(dds, normalized = TRUE)[top50, ]
+mat.z <- t(apply(mat, 1,scale))
+```
+```{r}
+colnames(mat.z) <- rownames(coldata)
+mat.z
+```
+```{r}
+BiocManager::install("ComplexHeatmap")
+library(ComplexHeatmap)
+```
+
+```{r}
+h <- Heatmap(mat.z, cluster_rows = T, 
+             cluster_columns = T, 
+             column_labels =colnames(mat.z), 
+             name = "Z-score", 
+             row_names_gp    = gpar(fontsize = 6),    # gene labels
+  column_names_gp = gpar(fontsize = 7), #sample labels
+             row_labels =sigs.df[rownames(mat.z),]$symbol
+             )
+h
+```

@@ -1,0 +1,11 @@
+What was the purpose of the study?
+The purpose was to test the β2-agonists and glucocorticosteroids response on the smooth muscle in the lungs since those are common targets of asthma medication. This was done with two different asthma medications and them in combination.
+
+What sequencing platform did they use?
+Illumina TruSeq assay
+
+Are the reads single-end or paired-end?
+Paired ends
+
+How many samples are there, and how many of these are controls?
+16 total samples 4 are controls

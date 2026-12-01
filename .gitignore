@@ -98,3 +98,12 @@ envs/
 *.out
 *.err
 slurm-*.out
+*.fa.gz
+*.sra
+*.tmp
+star_index/
+tmp_fq/
+sr/
+fastq_files/
+bams/
+_STARtmp/

@@ -1,0 +1,15 @@
+The data used originally derived from the alignment of fish sequences the fish_align.fasta. this  is the percomORF proteins from a similar set of species.
+
+The analysis of the data:
+1st it reads and checks the alignment of the fish fast file reporting the number of sequences, the names of the species, and the lengths.
+The code builds a distance-based tree using dist.ml() which calculates pairwise maximum liklihood distances and builds a neighbor joining tree. The tree is then midpoint rooted meaning a root is placed halfway along the longest path between two tips
+In addition it builds an ML tree using the distance tree and uses 3 substitution models (JTT, WAG, LG). AIC is calculated for each so you can see which fits best.
+Then it compares NJ and ML visually side by side, to see where the two methods agree and differ.
+Then it runs 100 bootstrap replicates and counts nodes with support of 0.70
+Finally it draws the final tree and saves it
+
+
+The tree shows a deep split near the root (0.99) between the upper and lower groups.
+L_croc, G_acul, N_furz and T_nigr have long branches, which means their sequences have changed more than their relatives'. The scale bar is 0.03 substitutions per site. 
+
+This also shows that the percomORF a retroviral envelope gene is kept meaning that it must have a function. Thus it is possible that is has adopted by the host similar to the way humans to retroviral genes in order to build placenta.

@@ -1,0 +1,58 @@
+4) Look for substitutions in the alignment. Are they in particular regions, and what might that suggest about functional constraints?
+
+I organized the alignment with * under columns that are completely conserved
+
+Yeast     MTEFKAGSAKKGATLFKTRCLQCHTVEKGGPHKVGPNLHGIFGRHSGQAE
+snakes    -----MGDVEKGKKIFSMKCGTCHTVEEGGKHKTGPNLHGLFGRKTGQAV
+rhesus_mac-----MGDVEKGKKIFIMKCSQCHTVEKGGKHKTGPNLHGLFGRKTGQAP
+turtles   -----MGDIEKGKKIFVQKCAQCHTVEKGGKHKTGPNLNGLIGRKTGQAA
+pigeon    -----MGDIEKGKKIFVQKCSQCHTVEKGGKHKTGPNLHGLFGRKTGQAE
+ducks     -----MGDVEKGKKIFVQKCSQCHTVEKGGKHKTGPNLHGLFGRKTGQAE
+chicken   -----MGDIEKGKKIFVQKCSQCHTVEKGGKHKTGPNLHGLFGRKTGQAE
+penguins  -----MGDIEKGKKIFVQKCSQCHTVEKGGKHKTGPNLHGLFGRKTGQAE
+Kangaroo  -----MGDVEKGKKIFVQKCAQCHTVEKGGKHKTGPNLNGIFGRKTGQAP
+rabbit    -----MGDVEKGKKIFVQKCAQCHTVEKGGKHKTGPNLHGLFGRKTGQAV
+Horses    -----MGDVEKGKKIFVQKCAQCHTVEKGGKHKTGPNLHGLFGRKTGQAP
+Donkey    -----MGDVEKGKKIFVQKCAQCHTVEKGGKHKTGPNLHGLFGRKTGQAP
+Dog       -----MGDVEKGKKIFVQKCAQCHTVEKGGKHKTGPNLHGLFGRKTGQAP
+pig       -----MGDVEKGKKIFVQKCAQCHTVEKGGKHKTGPNLHGLFGRKTGQAP
+                *   **   *   *  ***** ** ** **** *  **  *** 
+
+GYSYTDANIKKNVLWDENNMSEYLTNPKKYIPGTKMAFGGLKKEKDRNDL
+GYSYTAANKNKGIIWGDDTLMEYLENPKKYIPGTKMVFTGLKSKKERTDL
+GYSYTAANKNKGITWGEDTLMEYLENPKKYIPGTKMIFVGIKKKEERADL
+GFSYTEANKNKGITWGEETLMEYLENPKKYIPGTKMIFAGIKKKTERADL
+GFSYTDANKNKGITWGEDTLMEYLENPKKYIPGTKMIFAGIKKKAERADL
+GFSYTDANKNKGITWGEDTLMEYLENPKKYIPGTKMIFAGIKKKSERADL
+GFSYTDANKNKGITWGEDTLMEYLENPKKYIPGTKMIFAGIKKKSERVDL
+GFSYTDANKNKGITWGEDTLMEYLENPKKYIPGTKMIFAGIKKKSERADL
+GFTYTDANKNKGIIWGEDTLMEYLENPKKYIPGTKMIFAGIKKKGERADL
+GFSYTDANKNKGITWGEDTLMEYLENPKKYIPGTKMIFAGIKKKNERADL
+GFSYTDANKNKGITWKEETLMEYLENPKKYIPGTKMIFAGIKKKTEREDL
+GFSYTDANKNKGITWKEETLMEYLENPKKYIPGTKMIFAGIKKKTEREDL
+GFSYTDANKNKGITWGEETLMEYLENPKKYIPGTKMIFAGIKKTGERADL
+GFSYTDANKNKGITWGEETLMEYLENPKKYIPGTKMIFAGIKKKGEREDL
+*  ** **  *   *      *** *********** * * *    * **
+
+Any areas with many stars in a row suggest that these areas are very important for basic needs of biological life maybe since it in the cytochrome c it deals directly with the functions of the cell. Such as apoptosis
+
+b. Which pair of species is most similar, and which is most divergent — does that match your prediction?
+
+It looks like donkeys and horses are the most simliar. This makes sense since even visually they look incredibly similar. Although zebras are closer related to donkeys.
+The 2 most divergent are yeast and turtles with 43 differences this is to be expected since yeast is obviously the most different to them all.
+
+
+5.a. Considering the lecture content on phylogenetics, is this a character-based or distance-based method?
+Character based since it evaluates each candidate treee directly against the alignment.
+
+B What is the LG model (you’ll need to look it up – it is not in the slide set)?
+LG is an amino-acid substitution model that describes how likely each amino acid is to change into another amino acid over time. In order to switch it on we use 
+-d aa -m LG
+
+C How might the choice of model could affect your tree?
+It may affect the branch lengths. A poor model may underestimate how much change has occurred since it may miss multiple hidden substitutions. Branching order could change. Sequences that are very divergent or evolve at different speeds can be grouped incorrectly.
+
+
+7. Write a few lines interpreting your results. For example, do the clades reflect the groupings you expected? Where is the outgroup located? What clades have the strongest bootstrap support and which clades are weakly supported? How does your tree compare to the cartoon tree in the slide set?
+
+The clades mostly reflect my expected grouping except for snakes which branches off of rhesus monkeys which is very odd and not correct. also ducks are far away from every other bird which is not correct. The outgroup is yeast and is very far removed from every other animal. The highest bootstrap support is between dogs and pigs with 63. The lowest is between rabbits and the common ancestor of dogs and kangaroos. Notably the Donkey and Horse have a value of -1 which makes no sense. Aside from the outliers already mentioned the groups are similar to the ones in the cartoon image on slide 6 of phylo_intro.pdf I would say there is roughly a 50% similarity. kangaroos and rabbits switched places and pigeon is further removed than turtles in the bird clade.

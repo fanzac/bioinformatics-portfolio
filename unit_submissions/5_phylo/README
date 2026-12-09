@@ -1,0 +1,6 @@
+the assignments are split up into cytochrome which houses the cytochrom c files and questions and fish which houses the RV seq in fish assignment
+both have the answers to their respective questions in files named 5_(assignment)_questions.txt.
+in cyctochrom c: C_data.png is the screenshot of the alignment and final_tree.png is the final tree customized. 
+in fish: fish_tree which is the final result of the fish rmd and Zach_Rv_seq_in_fish.rmd which is the code used
+the fish questions also include the short response of data, analysis, outcomes and significance
+fish alignment contains the fasta files after it was read and placed into the variable seq

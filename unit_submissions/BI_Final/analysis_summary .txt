@@ -1,0 +1,20 @@
+Summary of the analysis
+
+This script runs a differential expression analysis on RNA-seq data from Drosophila cells, comparing treated and untreated samples (most likely a pasilla knockdown versus control). The data are a table of raw read counts for about 14,600 genes across 7 samples, 3 treated and 4 untreated, plus a sample sheet recording each sample's condition and library type (single-read or paired-end).
+The analysis done on the data goes as follows:
+
+1) Data preparation. The counts and sample information are loaded, and the sample names are matched and ordered so each count column lines up with its metadata row. Missing values are set to 0, and genes with fewer than 10 total reads across all samples are removed.
+
+2) Quality check. The counts are variance-stabilized (VST), and a PCA plot shows whether the samples separate by condition and by library type. This reveals whether the treatment is the main source of variation and whether the sequencing type adds a batch effect.
+
+3) Statistical testing. DESeq2 normalizes for sequencing depth, estimates the variability of each gene, and tests each gene for a difference between treated and untreated. The model is ~ type + condition, so library type is adjusted for and the condition effect is what's tested. Results include a log2 fold change (positive means higher in treated), a p-value, and a p-value adjusted for multiple testing (padj) for each gene.
+
+4) Selecting genes. The script counts genes with padj < 0.05 and ranks all genes by padj. The 50 best-ranked genes are taken for display.
+
+5)Annotation. FlyBase IDs (FBgn...) are converted to gene symbols with the Drosophila annotation database, and the ID is kept where no symbol exists.
+
+6) Visualization. A heatmap shows the normalized counts for those 50 genes as row-wise z-scores (how far each sample is above or below that gene's average). The rows and columns are clustered, so genes with similar patterns and samples with similar profiles sit together. The figure is saved as a PNG.
+
+What the results show
+
+1080 had a padj value of <0.05 and the PCA plot showed clear separation of the groups with each in a corner of the PCA plot. The heat map also shows the clear separation that is desired. I would say from these results the data would be conclusive to a response

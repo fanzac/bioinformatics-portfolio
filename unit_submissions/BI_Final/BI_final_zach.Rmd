@@ -1,0 +1,167 @@
+---
+title: "Broad Final"
+author: "Zach Fan"
+date: "2026-12-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# Show code in output; set the working folder used when knitting
+knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_knit$set(root.dir = "/home/fan.zac")
+```
+
+```{r install, eval=FALSE}
+# One-time installs (not run when knitting)
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install(c("DESeq2", "AnnotationDbi", "org.Dm.eg.db", "ComplexHeatmap"))
+```
+
+```{r load-packages, message=FALSE}
+library(DESeq2)
+library(AnnotationDbi)
+library(org.Dm.eg.db)      # Drosophila annotation (FlyBase IDs -> gene symbols)
+library(ComplexHeatmap)
+```
+
+```{r read-counts}
+# Gene-by-sample count table
+bi_counts_raw <- read.delim("BI_gene_counts.tsv", row.names = 1, header = TRUE)
+dim(bi_counts_raw)            # 14599 rows, 7 columns
+colnames(bi_counts_raw)
+```
+
+```{r clean-names}
+# Shorten sample names if they come from BAM file names
+colnames(bi_counts_raw) <- sub("^bams\\.", "", colnames(bi_counts_raw))
+colnames(bi_counts_raw) <- sub("_Aligned\\.sortedByCoord\\.out\\.bam$", "", colnames(bi_counts_raw))
+colnames(bi_counts_raw)
+```
+
+```{r inspect}
+# Check table size and that the values look like whole-number counts
+dim(bi_counts_raw)
+head(bi_counts_raw)
+```
+
+```{r coldata}
+# Sample metadata: one row per sample (condition and library type)
+bi_coldata <- read.csv("BI_sample_info.csv", row.names = 1)
+rownames(bi_coldata) <- sub("fb$", "", rownames(bi_coldata))
+bi_coldata <- bi_coldata[, c("condition", "type")]
+
+bi_coldata$condition <- factor(bi_coldata$condition, levels = c("untreated", "treated"))
+bi_coldata$type      <- factor(bi_coldata$type)
+bi_coldata
+```
+
+```{r critical-check}
+# Counts columns must match the metadata rows, in the same order
+# CHECK: if this is FALSE, the sample names differ (for example "treated1" vs "treated1fb")
+all(colnames(bi_counts_raw) %in% rownames(bi_coldata))
+bi_counts_raw <- bi_counts_raw[, rownames(bi_coldata)]
+all(colnames(bi_counts_raw) == rownames(bi_coldata))
+```
+
+```{r na-check}
+# Count missing values (DESeq2 does not allow NAs)
+sum(is.na(bi_counts_raw))
+bi_counts_raw[is.na(bi_counts_raw)] <- 0
+```
+
+```{r dds}
+# DESeq2 object: counts + metadata + model
+# type accounts for single-read vs paired-end; condition is the comparison of interest
+bi_dds <- DESeqDataSetFromMatrix(
+  countData = bi_counts_raw,
+  colData   = bi_coldata,
+  design    = ~ type + condition
+)
+
+bi_dds
+```
+
+```{r filter}
+# Remove genes with fewer than 10 total reads across all samples
+nrow(bi_dds)
+bi_keep_genes <- rowSums(counts(bi_dds)) >= 10
+bi_dds <- bi_dds[bi_keep_genes, ]
+nrow(bi_dds)
+```
+
+```{r vst}
+# Variance-stabilizing transform for visualization only
+bi_vsd <- vst(bi_dds, blind = TRUE)
+```
+
+```{r pca, fig.width=6, fig.height=4}
+# PCA: do samples separate by condition, and is library type also a factor?
+plotPCA(bi_vsd, intgroup = c("condition", "type"))
+```
+
+```{r deseq}
+# Differential expression analysis
+bi_dds <- DESeq(bi_dds)
+```
+
+```{r results}
+# treated relative to untreated: positive log2FoldChange = higher in treated
+bi_res <- results(bi_dds, contrast = c("condition", "treated", "untreated"))
+summary(bi_res)
+```
+
+```{r count-sig}
+# Number of genes with adjusted p-value < 0.05
+sum(bi_res$padj < 0.05, na.rm = TRUE)
+```
+
+```{r rank}
+# Rank genes with a valid padj, smallest first (ties broken by raw p-value)
+bi_sigs1   <- na.omit(bi_res)
+bi_sigs.s  <- bi_sigs1[order(bi_sigs1$padj, bi_sigs1$pvalue), ]
+bi_sigs.df <- as.data.frame(bi_sigs.s)
+head(bi_sigs.df)
+```
+
+```{r symbols}
+# Convert FlyBase IDs (FBgn...) to gene symbols
+bi_sigs.df$symbol <- mapIds(org.Dm.eg.db, keys = rownames(bi_sigs.df),
+                            keytype = "FLYBASE", column = "SYMBOL",
+                            multiVals = "first")
+
+# Keep the FlyBase ID as the label where no symbol exists, so nothing is labeled NA
+bi_sigs.df$label <- ifelse(is.na(bi_sigs.df$symbol), rownames(bi_sigs.df), bi_sigs.df$symbol)
+sum(is.na(bi_sigs.df$symbol))     # genes without a symbol
+```
+
+```{r top50}
+# Top 50 genes by padj
+bi_top50 <- head(rownames(bi_sigs.df), 50)
+
+# Normalized counts converted to row-wise z-scores
+bi_mat   <- counts(bi_dds, normalized = TRUE)[bi_top50, ]
+bi_mat.z <- t(apply(bi_mat, 1, scale))
+colnames(bi_mat.z) <- colnames(bi_mat)
+```
+
+```{r heatmap, fig.width=7, fig.height=10}
+# Heatmap of the top 50 genes with gene symbols; columns labeled by sample and condition
+bi_h <- Heatmap(bi_mat.z,
+                cluster_rows    = TRUE,
+                cluster_columns = TRUE,
+                column_labels   = paste0(colnames(bi_mat.z), " (", bi_coldata[colnames(bi_mat.z), "condition"], ")"),
+                name            = "Z-score",
+                row_names_gp    = gpar(fontsize = 7),
+                column_names_gp = gpar(fontsize = 9),
+                row_labels      = bi_sigs.df[rownames(bi_mat.z), "label"])
+bi_h
+```
+
+```{r save-heatmap}
+# Save the heatmap as a PNG
+png("bi_heatmap.png", width = 1000, height = 1400, res = 150)
+draw(bi_h)
+dev.off()
+```

@@ -1,0 +1,18 @@
+Which question was hardest, and why? Not which one you answered worst, but which one exposed something you had not thought about.
+
+Question 8: This one is about something you didn't do. The model adjusts for type, but your heatmap plots plain normalized counts as row z-scores, with no adjustment for type. Suppose treated and untreated samples both contain single-read and paired-end libraries, and library type has a visible effect on PC2. What could that do to the column clustering in your heatmap? What would you do, if anything, so the heatmap shows the treatment effect your model tested and not the batch effect? Also tell me whether you think your heatmap is good evidence for your conclusion.
+
+Since I didn't know what to do at all and my best guess was to just ignore it. I also didn't really understand what the heat map was until they pressed me on it and I had to give it more thought thinking about how the data was chosen and that it was kind of destined to be that way because of it having the best padj values.
+
+Was there a point where you realized your answer was wrong while giving it? Describe what happened.
+
+In question 4 they asked me why I used 10 total reads and I didn't have a great answer for why 10 I had a good answer for why to do it but I just said it was standard for me since I really had no idea it was just what we did in class.
+
+The interviewer named one thing to go learn. Do you agree? If yes, how would you go about learning it. If no, say why not.
+
+One thing to go learn: how to handle a batch term in visualization. That means limma::removeBatchEffect on the VST data for PCA and heatmaps, and what that adjusted view does and doesn't show compared with what the model tested. It would have answered Question 8, and it also makes your PCA claim checkable.
+
+I agree I'm not very good at messing with the charts at all and this method in particular seems to be useful in making sure the effects are what I say they are instead of just guessing with confidence. Since if the type did have a larger roll I wouldn't have a good way of seeing the visualized data without type skewing it.
+
+What would you do differently if you redid the analysis now?
+I would be less confident in my analysis it really dug into me for being confident when I shouldn't be I would err more on the side of caution and only say I'm correct when I am 100% sure of it.

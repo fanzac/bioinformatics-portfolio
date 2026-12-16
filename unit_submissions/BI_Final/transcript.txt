@@ -1,0 +1,88 @@
+I'll start by reading the Word prompt document, since its contents weren't included.
+
+Hi Zach, I'm a senior bioinformatician on the computational team. I've been doing RNA-seq analysis for about fifteen years. I've read your Rmd and your summary. I'll ask one question at a time and go through specific choices you made. If an answer is vague, I'll push on it, and I'll give you my assessment at the end.
+
+Question 1: Your design formula is ~ type + condition. Why did you include type, and why does it come before condition in the formula? Tell me what that term does to the test, and what you looked at in your data to decide it belonged in the model.
+
+I included type since we have both paired and single ends in both conditions. type comes before condition in the formula since we care more about how the condition affected it than the type. we still do have to include the type since it could have an impact on our results
+
+Noted that you checked type appears in both conditions. That matters, because it means condition and library type aren't perfectly confounded.
+
+Question 2: You said type comes first because you care more about condition. Suppose I rewrite the formula as ~ condition + type and rerun everything else unchanged, including your explicit results(contrast = c("condition", "treated", "untreated")) call. What would change in your output, if anything? Walk me through how you'd reason about it.
+
+not much would actually change just the order of the columns and since the results calls it by name and not position that would not affect anything either. only things that would call by a number instead of name would break. nothing DESeq does should be affected by the change
+
+Your answer holds up for this script. With an additive model and an explicit contrast, the fit is equivalent either way.
+
+Question 3: You said nothing in DESeq would be affected. Suppose you had called results(bi_dds) with no arguments instead of specifying the contrast. What would it test under ~ type + condition, and what would it test under ~ condition + type? Does that change how you'd explain your earlier reasoning for putting type first?
+
+DESeq takes the last coefficient in resultNames so in this case it would matter since if they were switched it would change which thing is tested. The last coefficient is the last term in the formula, compared with its reference level.  for the normal type then condition : the last coefficient is condition treated vs untreated. The default tests treated against untreated, adjusted for library type. This is the same table my explicit contrast gives. for the opposite condition then type it would compare single vs paired ends. The default tests single-read against paired-end libraries, adjusted for treatment. The log2 fold change, p-values and padj would all describe the library-type effect, not the treatment.
+
+Checking which regression reference level is used.
+
+You corrected your own earlier answer there, which is the right instinct. I'm moving on to something else.
+
+Question 4: You filtered with rowSums(counts(bi_dds)) >= 10. Why 10 total reads, and why summed across all 7 samples rather than a requirement per sample or per group? Describe a gene that passes your filter but that you wouldn't trust in a differential test. Also tell me what the filter does to your multiple-testing correction.
+
+when I learned how to use DESeq it was standard to use 10 reads it is mostly to ensure empty or few reads are removed. as for why summed across all samples it doesn't use the condition labels. A total across everything is the same whichever samples are called treated, so it doesn't favor genes for looking different between groups. that keeps it from interfering with the test. and if a gene had all 10 reads in one sample I would not trust that gene but it does pass the test. With regards to multiple testing correction the Benjamini-Hochberg adjustment scales with the number of genes tested, so removing genes changes every adjusted p-value. the fewer samples there are lower the padj value will be it won't lower it by much but enough to capture a few more data points that may have been lost otherwise.
+
+Judging the draft's multiple-testing correction.
+
+Your reasoning about why the filter ignores condition labels is sound. I noted that "it was standard when I learned it" is the only justification you gave for the number 10, so I'll come back to that. One of your sentences also said "the fewer samples there are," and I wasn't sure whether you meant genes. Keep that in mind.
+
+Question 5: After results(), your code uses na.omit(bi_res) and the padj column contains NAs. Where do those NAs come from? Tell me what produces them, and whether your manual filter makes that mechanism redundant. What did you see in summary(bi_res) that would let you check?
+
+typically NA's can come from cells that have a basemean of 0, genes that are large outliers, and through DESeq's filtering where DESeq picks a mean normalized count and genes below that value recieve a padj of NA.  my filter is only redundant for the cells that have a basemean of 0. low counts [2]: 1347, 14% (mean count < 5). This is the key line. Independent filtering already removes genes with a mean normalized count below 5. A gene that my filter removed has a total under 10 across 7 samples, so its mean is below about 1.4. Those genes would fall far under the cutoff of 5 and get padj = NA anyway. For the final results, that makes my filter largely redundant.
+
+That's a reasonable chain of reasoning. You went to the actual summary() line and did the arithmetic: a total under 10 across 7 samples is a mean below about 1.4, well under the cutoff. I'll note that your manual filter was much weaker than the one DESeq2 applied on top of it.
+
+I want to move from the code to the data.
+
+Question 6: Your summary says this is "most likely a pasilla knockdown versus control, but confirm against your assignment." So at the moment you don't know what "treated" means. If it is a pasilla RNAi knockdown, what is one specific, checkable thing in your own results table that should confirm it? What would you expect to see there, and what would it mean if you didn't?
+
+Look up the pasilla gene itself. In a pasilla RNAi knockdown, the target should be one of the most clearly downregulated genes in the table. it should not vanish since some will still be produced just much less than the typical genes. If I did not see a decrease in any genes but instead an increase this would suggest that it was not a knockdown or the labeling was reversed.
+
+That's a good answer. The target should be strongly reduced but not zero, since RNAi knocks down expression without eliminating it, and a flipped sign would suggest swapped labels. I did notice that your Rmd never actually does this lookup. I'll come back to that at the end.
+
+Question 7: Your summary says the PCA showed "clear separation of the groups with each in a corner of the PCA plot," and you take that as support for your conclusions. You have 7 samples that fall into four condition-by-type combinations. Looking at that plot, how do you know whether the axis separating the groups is treatment or library type? What would you check, and what would "each in a corner" mean if the answer were library type?
+
+PC1 or the x-axis separates the treatment since  the treated and untreated are split from left to right meanwhile the type is separated by PC2 or the vertical so the paired ends are in the bottom while the single ends are at the top hence the corners split that I mentioned earlier. if instead it were mostly separated by library type they would split horizontally by library and vertically by treatment. Assuming that the values were the same but just library vs treatment label was switched there still would be the corner effect but the samples would be moved
+
+You noticed that the corner pattern would appear whichever factor sat on which axis. That means "each in a corner" can't tell you which factor is which, so the axes and the percent variance on each carry the real information. You didn't give me a way to check that beyond looking at the plot, and I'm noting that.
+
+Question 8: This one is about something you didn't do. The model adjusts for type, but your heatmap plots plain normalized counts as row z-scores, with no adjustment for type. Suppose treated and untreated samples both contain single-read and paired-end libraries, and library type has a visible effect on PC2. What could that do to the column clustering in your heatmap? What would you do, if anything, so the heatmap shows the treatment effect your model tested and not the batch effect? Also tell me whether you think your heatmap is good evidence for your conclusion.
+
+I don't know what I would do if that were the case since it would likely mean that the top 50 genes by padj value are type sensitive.  The best thing I can think of now is to temporarily remove the type effect just to make the heatmap but I don't know how reliable that heatmap would be. as for the heatmap that I generated it shows evidence for my conclusion. the treatment split is clean and genes form two opposite blocks 
+
+You said you don't know and gave a tentative idea, so I'm moving on. I'm not going to belabor it.
+
+Question 9: You said the heatmap supports your conclusion because the treatment split is clean and the genes form two opposite blocks. Think about how the 50 genes were chosen. You took the genes with the smallest padj for the treated-versus-untreated difference, and then you clustered the samples on those genes. Given that, how much does a clean split tell you? Say what you would expect the plot to look like even if the experiment were much noisier than you think.
+
+I would expect it to look almost the same. That is the weakness of this kind of figure. The 50 genes are the best ranked of about 8500, so they are the ones whose values happen to line up with the labels. In a noisier dataset, the genes that line up best are found further down the ranking, but the 50 chosen still show the pattern, since that is how they were picked.
+
+That is a good answer. The heatmap illustrates the result but can't confirm it, because the selection step builds the pattern in.
+
+Question 10: Your last line says the data "would be conclusive to a response." You have 1080 genes at padj < 0.05, with no fold-change threshold, from 3 treated and 4 untreated samples. In terms of those 1080 genes, what exactly does padj < 0.05 promise you? Roughly how many of them would you expect to be false positives? Tell me what you would want to see or do before you used the word "conclusive" with a biologist.
+
+padj <0.05 is the weakest threshold typically it should be lower since with this filter you still obtain many false positives around 5% of the genes (54) that make it through the filter. I suppose conclusive was a bit too much given this p value. to make it more conclusive a padj value of 0.01 could be used which would give about 11 false positives
+
+That's 10 questions, so I'll stop here. First, a few things I let slide because I wanted you to find them yourself.
+
+Formula order. Your first reason was backwards. The default results() tests the last term, so condition goes last. You worked that out yourself in Question 3.
+"0.05 is the weakest threshold." It's the convention, not a floor. You had the FDR arithmetic right: about 54 of 1080 expected false discoveries on average. Moving to 0.01 trades sensitivity for fewer false positives and doesn't make the result conclusive. For that you'd want an effect-size criterion, the pasilla check, and independent validation such as qPCR. With 3 versus 4 samples, replication matters too.
+Heatmap and type. The top 50 genes aren't "type sensitive" by selection, since their padj comes from a model that adjusts for type. The problem is that the plot of plain normalized counts doesn't adjust for it, so type can still show up in the column clustering.
+Independent filtering. The cutoff of 5 isn't fixed. DESeq2 chooses it to maximize rejections, and 5 happened to be what it chose for this run.
+
+Assessment
+
+Two things you explained well:
+
+The model and its defaults. You described the last-coefficient rule and the reference level precisely, and you corrected your own earlier answer without being prompted.
+Filtering and the circular heatmap. You read the actual summary() line and did the arithmetic to show your manual filter was mostly redundant. You also saw immediately that a heatmap of genes picked for separating the groups will always separate them.
+
+Two things you did not:
+
+Verifying instead of asserting. You called the PCA "clear separation" by eye, with no percent variance and no way to say which factor each axis was. Your reason for the 10-read filter was that it was standard.
+Overclaiming. You wrote that the data are "conclusive." Your support was a padj cutoff and a heatmap built from the selection. You considered no effect size, no validation, and no batch-adjusted view of the data.
+
+One thing to go learn: how to handle a batch term in visualization. That means limma::removeBatchEffect on the VST data for PCA and heatmaps, and what that adjusted view does and doesn't show compared with what the model tested. It would have answered Question 8, and it also makes your PCA claim checkable.

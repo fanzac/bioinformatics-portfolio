@@ -1,0 +1,10 @@
+The data are 7 RNA-seq libraries, with gene counts for 14,599 Drosophila genes divided into treated and untreated and paired vs single ended. 
+Library depth ranges from about 10 to 35 million reads (or read pairs) per sample, and the two library types are present in both conditions, though unevenly (1 of 3 treated samples are single-read, against 2 of 4 untreated).
+The sheet doesn't state what the treatment is. From the sample names and layout, this looks like the pasilla dataset (Drosophila S2 cells with RNAi knockdown of the pasilla gene, with the untreated cells as controls)
+
+Everything in the folder:
+BI_pca_plot and BI_heatmap are the heatmap and pca plot generated from my script
+BI_final_zach.RMD is the R code used
+analysis.txt is the analysis that I wrote and was given to claude
+reflection.txt is the reflection after the interview
+transcrip.txt is the interview itself. I don't know a way to download the transcript so this was copied from the chat 
